@@ -1,7 +1,7 @@
 # English summary (YukiHub Plus)
 
 An Android visual-novel launcher built on top of **YukiHub** (GPL-3.0), shipping several
-built-in engine runtimes. This is a community fork, **not** the official YukiHub repository.
+built-in engine runtimes. This repository is **YukiHub Plus** ([this repo](https://github.com/Zaranpc/YukiHub-Plus)) and is a community fork, **not** the official YukiHub repository.
 
 Upstream: [xm486/YukiHub](https://github.com/xm486/YukiHub)
 
@@ -32,7 +32,7 @@ Work is focused on the **BGI (Ethornell)** path, in order to make the
   mirror of the engine log, so problems can be diagnosed without adb.
 
 The corresponding engine fixes live in the separate fork
-the **ethornell-rs-bgi** repository in this GitHub account (see the fork network), a community fork of
+**[ethornell-rs-bgi](https://github.com/Zaranpc/ethornell-rs-bgi)**, the BGI engine branch **developed and maintained by this fork's maintainer** on top of
 [ethornell-rs](https://github.com/xmoezzz/ethornell-rs) (MPL-2.0). It is neither the original
 ethornell-rs nor the official BURIKO engine. Fixes include the BGI 1.678 script function table
 slot, script index derivation, cross-script `resolve`/`call`, and tolerant dual-bitmap

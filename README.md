@@ -1,6 +1,7 @@
 # YukiHub Plus
 
-Android 上的视觉小说启动器，基于 **YukiHub** 构建，内置多种引擎运行时，可直接从本地目录添加游戏并启动。
+Android 上的视觉小说启动器，本项目即 **YukiHub Plus**
+（[本仓库](https://github.com/Zaranpc/YukiHub-Plus)），内置多种引擎运行时，可直接从本地目录添加游戏并启动。
 
 > 本仓库是 YukiHub 的社区分支，**不是** YukiHub 官方仓库。
 > 上游项目：[xm486/YukiHub](https://github.com/xm486/YukiHub) · 许可证：GPL-3.0
@@ -37,11 +38,15 @@ Android 上的视觉小说启动器，基于 **YukiHub** 构建，内置多种�
 函数表注册、脚本索引、跨脚本函数调用与 4:3/16:9 双位图转场都需要针对性修复。
 修复内容放在配套的引擎分支仓库中，本仓库只包含宿主与应用侧代码。
 
-### 2. 配套的 BGI 引擎修复分支
+### 2. 配套的 BGI 引擎修复分支（由本维护者开发并维护）
 
-本分支使用的 BGI 引擎是 **[ethornell-rs](https://github.com/xmoezzz/ethornell-rs) 的社区分支**，
-不是原版 ethornell-rs，也不是 BURIKO 官方引擎。该分支仓库名为 **ethornell-rs-bgi**
-（见 GitHub fork 网络），按上游 **MPL-2.0** 发布。
+本分支使用的 BGI 引擎，是 **本维护者（YukiHub Plus 的作者）在
+[ethornell-rs](https://github.com/xmoezzz/ethornell-rs) 基础上开发并维护的分支**：
+**[ethornell-rs-bgi](https://github.com/Zaranpc/ethornell-rs-bgi)**。
+
+- 它是社区分支，**不是原版 ethornell-rs，也不是 BURIKO 官方引擎**；
+- 上游作者与 BURIKO 的版权/署名均保留，修改文件按上游 **MPL-2.0** 发布；
+- 本仓库的所有 BGI 兼容性改动都落在这个分支，未改动原版上游仓库。
 
 主要修复：Android 宿主、存储策略与目录索引、BGI 1.678 的函数表 slot（1832）、
 脚本索引来源、跨脚本 `resolve`/`call`、不同尺寸位图的转场兼容等。
