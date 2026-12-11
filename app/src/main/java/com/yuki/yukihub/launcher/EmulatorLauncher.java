@@ -761,6 +761,63 @@ if (rootUri != null && !rootUri.trim().isEmpty()) {
         return i;
     }
 
+    /**
+     * Siglus 引擎（siglus_rs）启动：真实路径。
+     *
+     * <p>引擎内嵌在本应用（libsiglus.so），宿主为 {@code SiglusActivity}。
+     * siglus_rs 只认真实文件系统路径（无 SAF 支持），因此 {@code content://} 目录直接返回 null，
+     * 由调用方给出「请重新选择本地真实路径」的提示。
+     *
+     * @return 可直接 startActivity 的 Intent；目录无法解析为真实路径时为 null
+     */
+    public static Intent buildInternalSiglusIntent(Context context, String gamePath,
+                                                   String launchTarget) {
+        String rootPath = stripFileScheme(uriToFilePath(gamePath));
+        if (rootPath == null || rootPath.trim().isEmpty() || rootPath.startsWith("content://")) {
+            Log.w("EmulatorLauncher", "internal Siglus unresolvable root=" + gamePath + " resolved=" + rootPath);
+            return null;
+        }
+        Intent i = new Intent(context, com.yuki.yukihub.siglus.SiglusActivity.class);
+        i.putExtra(com.yuki.yukihub.siglus.SiglusActivity.EXTRA_GAME_ROOT, rootPath);
+        i.putExtra("rootUri", gamePath);
+        i.putExtra("path", rootPath);
+        i.putExtra("launchTarget", launchTarget);
+        i.putExtra("launchMode", "internal.siglus");
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+        Log.i("EmulatorLauncher", "internal Siglus root=" + gamePath + " resolved=" + rootPath);
+        return i;
+    }
+
+    /**
+     * Ethornell / BGI 引擎（ethornell-rs）启动：真实路径。
+     *
+     * <p>引擎内嵌在本应用（libethornell_mobile.so），宿主为 {@code EthornellActivity}。
+     * 引擎用 std::fs 直接读游戏目录，只认真实文件系统路径；{@code content://} 直接返回 null。
+     * 存档写在应用私有目录（由 Activity 分配），不写游戏目录。
+     *
+     * @return 可直接 startActivity 的 Intent；目录无法解析为真实路径时为 null
+     */
+    public static Intent buildInternalEthornellIntent(Context context, String gamePath,
+                                                      String launchTarget) {
+        String rootPath = stripFileScheme(uriToFilePath(gamePath));
+        if (rootPath == null || rootPath.trim().isEmpty() || rootPath.startsWith("content://")) {
+            Log.w("EmulatorLauncher", "internal Ethornell unresolvable root=" + gamePath + " resolved=" + rootPath);
+            return null;
+        }
+        Intent i = new Intent(context, com.yuki.yukihub.ethornell.EthornellActivity.class);
+        i.putExtra(com.yuki.yukihub.ethornell.EthornellActivity.EXTRA_GAME_ROOT, rootPath);
+        // 目前固定原版日文 CP932；汉化版可在设置里扩展为 GBK。
+        i.putExtra(com.yuki.yukihub.ethornell.EthornellActivity.EXTRA_TEXT_ENCODING,
+                com.yuki.yukihub.ethornell.NativeEthornell.ENCODING_SJIS);
+        i.putExtra("rootUri", gamePath);
+        i.putExtra("path", rootPath);
+        i.putExtra("launchTarget", launchTarget);
+        i.putExtra("launchMode", "internal.ethornell");
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+        Log.i("EmulatorLauncher", "internal Ethornell root=" + gamePath + " resolved=" + rootPath);
+        return i;
+    }
+
     public static Intent buildInternalOnsIntent(Context context, String gamePath, String launchTarget) {
         Intent i = new Intent(context, com.yuri.onscripter.ONScripter.class);
         String rootPath = stripFileScheme(uriToFilePath(gamePath));

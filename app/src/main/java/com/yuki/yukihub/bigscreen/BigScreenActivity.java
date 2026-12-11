@@ -1780,6 +1780,8 @@ public class BigScreenActivity extends AppCompatActivity
             case TYRANO:   return "TYRANO";
             case ARTEMIS:  return "ARTEMIS";
             case FVP:      return "FVP";
+            case SIGLUS:   return "SIGLUS";
+            case ETHORNELL: return "ETHORNELL";
             case WINLATOR: return "WINLATOR";
             case PC:       return "PC";
             case GAMEHUB:  return "GAMEHUB";

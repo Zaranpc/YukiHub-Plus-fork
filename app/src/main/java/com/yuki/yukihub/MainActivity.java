@@ -770,7 +770,7 @@ private void handleHomeTargetIntent(Intent intent) {
                 if (!Environment.isExternalStorageManager()) {
                     new AlertDialog.Builder(this)
                             .setTitle("需要文件访问权限")
-                            .setMessage("内置引擎（KRKR / FVP）需要访问外部存储来读取游戏文件。请在系统页面允许“管理所有文件”。")
+                            .setMessage("内置引擎（KRKR / FVP / Siglus / Ethornell）需要访问外部存储来读取游戏文件。请在系统页面允许“管理所有文件”。")
                             .setPositiveButton("去授权", (d, w) -> {
                                 try {
                                     Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
@@ -4903,6 +4903,8 @@ private String launchTypeLabel(String launchType) {
     if (t.startsWith("internal.tyrano")) return "内置 Tyrano";
     if (t.startsWith("internal.artemis")) return "内置 Artemis";
     if (t.startsWith("internal.fvp")) return "内置 FVP";
+    if (t.startsWith("internal.siglus")) return "内置 Siglus";
+    if (t.startsWith("internal.ethornell")) return "内置 Ethornell";
     return "外部模拟器";
 }
 
@@ -5162,6 +5164,8 @@ private boolean isEngineFilter(String value) {
     switch (value) {
         case "KIRIKIRI": case "ONS": case "TYRANO": case "ARTEMIS":
         case "FVP":
+        case "SIGLUS":
+        case "ETHORNELL":
         case "WINLATOR": case "PC": case "GAMEHUB": case "PSP": case "ANDROID":
         case "UNKNOWN":
             return true;
@@ -5460,6 +5464,8 @@ scanMissingCoversIfNeeded();
         if ("TYRANO".equals(filter) && g.engine != EngineType.TYRANO) continue;
         if ("ARTEMIS".equals(filter) && g.engine != EngineType.ARTEMIS) continue;
         if ("FVP".equals(filter) && g.engine != EngineType.FVP) continue;
+        if ("SIGLUS".equals(filter) && g.engine != EngineType.SIGLUS) continue;
+        if ("ETHORNELL".equals(filter) && g.engine != EngineType.ETHORNELL) continue;
         if ("WINLATOR".equals(filter) && g.engine != EngineType.WINLATOR) continue;
         if ("PC".equals(filter) && g.engine != EngineType.PC) continue;
         if ("GAMEHUB".equals(filter) && g.engine != EngineType.GAMEHUB) continue;
@@ -9642,7 +9648,7 @@ private String displayPath(String value) {
             public void onTextChanged(CharSequence s, int st, int b, int c) { updateWinlatorAdvanced.run(); }
             public void afterTextChanged(Editable e) {}
         });
-        ArrayAdapter<String> spAdapter = krSpinnerAdapter(new String[]{"AUTO", "KIRIKIRI", "ONS", "TYRANO", "ARTEMIS", "FVP", "WINLATOR", "PC", "GAMEHUB", "PSP", "ANDROID", "UNKNOWN"});
+        ArrayAdapter<String> spAdapter = krSpinnerAdapter(new String[]{"AUTO", "KIRIKIRI", "ONS", "TYRANO", "ARTEMIS", "FVP", "SIGLUS", "ETHORNELL", "WINLATOR", "PC", "GAMEHUB", "PSP", "ANDROID", "UNKNOWN"});
         sp.setAdapter(spAdapter);
         ArrayAdapter<String> winlatorModeAdapter = krSpinnerAdapter(new String[]{"启动到游戏", "启动到程序"});
         winlatorModeSp.setAdapter(winlatorModeAdapter);
@@ -9690,6 +9696,10 @@ private String displayPath(String value) {
                     pkg.setText("internal.artemis");
                 } else if ((pkg.getText() == null || pkg.getText().toString().trim().isEmpty()) && "FVP".equals(engine)) {
                     pkg.setText("internal.fvp");
+                } else if ((pkg.getText() == null || pkg.getText().toString().trim().isEmpty()) && "SIGLUS".equals(engine)) {
+                    pkg.setText("internal.siglus");
+                } else if ((pkg.getText() == null || pkg.getText().toString().trim().isEmpty()) && "ETHORNELL".equals(engine)) {
+                    pkg.setText("internal.ethornell");
                 } else if ((pkg.getText() == null || pkg.getText().toString().trim().isEmpty()) && "WINLATOR".equals(engine)) {
                     pkg.setText(guessInstalledWinlatorPackage());
                 } else if ((pkg.getText() == null || pkg.getText().toString().trim().isEmpty()) && "PC".equals(engine)) {
@@ -9776,7 +9786,8 @@ if (pendingCoverUri == null || pendingCoverUri.isEmpty()) {
             g.gamehubLaunchMode = g.engine == EngineType.GAMEHUB ? gamehubModeValue(gamehubModeSp.getSelectedItemPosition()) : "game";
             String selectedLaunchTarget = (String) launchSp.getSelectedItem();
             if (g.engine == EngineType.ANDROID) selectedLaunchTarget = "";
-            if (g.engine == EngineType.ARTEMIS || g.engine == EngineType.TYRANO || g.engine == EngineType.FVP) selectedLaunchTarget = "[游戏目录]";
+            if (g.engine == EngineType.ARTEMIS || g.engine == EngineType.TYRANO || g.engine == EngineType.FVP
+                    || g.engine == EngineType.SIGLUS || g.engine == EngineType.ETHORNELL) selectedLaunchTarget = "[游戏目录]";
             if (g.engine == EngineType.GAMEHUB) selectedLaunchTarget = "[GameHub]";
             g.launchTarget = selectedLaunchTarget;
             g.description = desc.getText().toString();
@@ -9912,6 +9923,8 @@ if (pendingCoverUri == null || pendingCoverUri.isEmpty()) {
         if ("ONS".equals(e)) return "internal.ons";
         if ("ARTEMIS".equals(e)) return "internal.artemis";
         if ("FVP".equals(e)) return "internal.fvp";
+        if ("SIGLUS".equals(e)) return "internal.siglus";
+        if ("ETHORNELL".equals(e)) return "internal.ethornell";
         if ("WINLATOR".equals(e)) return guessInstalledWinlatorPackage();
         if ("PC".equals(e)) return WinlatorPcLauncher.PACKAGE_NAME;
         if ("GAMEHUB".equals(e)) return guessInstalledGameHubPackage();
@@ -10206,7 +10219,7 @@ private void showEditPlayTimeDialog(Game game) {
     }
 
     /** 引擎下拉索引映射（必须与 spAdapter 的数组顺序一致：AUTO=0 起）。 */
-    private int engineIndex(EngineType e) { if (e == EngineType.KIRIKIRI) return 1; if (e == EngineType.ONS) return 2; if (e == EngineType.TYRANO) return 3; if (e == EngineType.ARTEMIS) return 4; if (e == EngineType.FVP) return 5; if (e == EngineType.WINLATOR) return 6; if (e == EngineType.PC) return 7; if (e == EngineType.GAMEHUB) return 8; if (e == EngineType.PSP) return 9; if (e == EngineType.ANDROID) return 10; if (e == EngineType.UNKNOWN) return 11; return 0; }
+    private int engineIndex(EngineType e) { if (e == EngineType.KIRIKIRI) return 1; if (e == EngineType.ONS) return 2; if (e == EngineType.TYRANO) return 3; if (e == EngineType.ARTEMIS) return 4; if (e == EngineType.FVP) return 5; if (e == EngineType.SIGLUS) return 6; if (e == EngineType.ETHORNELL) return 7; if (e == EngineType.WINLATOR) return 8; if (e == EngineType.PC) return 9; if (e == EngineType.GAMEHUB) return 10; if (e == EngineType.PSP) return 11; if (e == EngineType.ANDROID) return 12; if (e == EngineType.UNKNOWN) return 13; return 0; }
 
     private boolean isWinlatorPackageName(String pkg) {
         if (pkg == null) return false;
@@ -12281,6 +12294,8 @@ private String guessInstalledWinlatorPackage() {
             if (r.engine == EngineType.TYRANO) g.emulatorPackage = "internal.tyrano";
             if (r.engine == EngineType.ARTEMIS) g.emulatorPackage = resolveArtemisPackageFromMarkers(g.rootUri);
             if (r.engine == EngineType.FVP) g.emulatorPackage = "internal.fvp";
+            if (r.engine == EngineType.SIGLUS) g.emulatorPackage = "internal.siglus";
+            if (r.engine == EngineType.ETHORNELL) g.emulatorPackage = "internal.ethornell";
             if (r.engine == EngineType.PSP) g.emulatorPackage = "org.ppsspp.ppsspp";
             if (isDesktopLaunchTarget(g.launchTarget)) g.emulatorPackage = guessInstalledWinlatorPackage();
             long newId = repository.insertIfNotExists(g);
@@ -12477,6 +12492,8 @@ private String guessInstalledWinlatorPackage() {
         if (emulatorPackage.isEmpty() && game.engine == EngineType.ONS) emulatorPackage = "internal.ons";
         if (emulatorPackage.isEmpty() && game.engine == EngineType.TYRANO) emulatorPackage = "internal.tyrano";
         if (emulatorPackage.isEmpty() && game.engine == EngineType.FVP) emulatorPackage = "internal.fvp";
+        if (emulatorPackage.isEmpty() && game.engine == EngineType.SIGLUS) emulatorPackage = "internal.siglus";
+        if (emulatorPackage.isEmpty() && game.engine == EngineType.ETHORNELL) emulatorPackage = "internal.ethornell";
         if (emulatorPackage.isEmpty() && game.engine == EngineType.WINLATOR) emulatorPackage = guessInstalledWinlatorPackage();
         if (emulatorPackage.isEmpty() && game.engine == EngineType.PC) emulatorPackage = WinlatorPcLauncher.PACKAGE_NAME;
         if (emulatorPackage.isEmpty() && game.engine == EngineType.GAMEHUB) emulatorPackage = guessInstalledGameHubPackage();
@@ -12485,7 +12502,8 @@ private String guessInstalledWinlatorPackage() {
             emulatorPackage = normalizeArtemisPackage(emulatorPackage);
         }
         String launchTarget = game.launchTarget;
-        if (game.engine == EngineType.ARTEMIS || game.engine == EngineType.TYRANO || game.engine == EngineType.FVP) launchTarget = "[游戏目录]";
+        if (game.engine == EngineType.ARTEMIS || game.engine == EngineType.TYRANO || game.engine == EngineType.FVP
+                || game.engine == EngineType.SIGLUS || game.engine == EngineType.ETHORNELL) launchTarget = "[游戏目录]";
         if (game.engine == EngineType.GAMEHUB) {
             String ghMode = game.gamehubLaunchMode == null ? "game" : game.gamehubLaunchMode.trim().toLowerCase(Locale.ROOT);
             if (!("program".equals(ghMode) || "normal".equals(ghMode)) && (game.gamehubLocalGameId == null || game.gamehubLocalGameId.trim().isEmpty())) { clearLaunchLoadingOverlay(); Toast.makeText(this, "请先编辑游戏，通过Shizuku导入GameHub localGameId。", Toast.LENGTH_LONG).show(); return; }
@@ -13076,6 +13094,26 @@ return startActivitySafely(intent);
             }
             return startActivitySafely(fvpIntent);
         }
+        if (pkg.startsWith("internal.siglus")) {
+            // Siglus 引擎（siglus_rs）内嵌在本应用；只认真实路径，SAF 目录直接拒绝。
+            Intent siglusIntent = EmulatorLauncher.buildInternalSiglusIntent(
+                    this, game.rootUri, launchTarget);
+            if (siglusIntent == null) {
+                lastLaunchFailReason = "Siglus 引擎无法定位游戏目录（SAF 目录不支持内置引擎），请重新选择本地真实路径";
+                return false;
+            }
+            return startActivitySafely(siglusIntent);
+        }
+        if (pkg.startsWith("internal.ethornell")) {
+            // Ethornell / BGI 引擎（ethornell-rs）内嵌在本应用；只认真实路径。
+            Intent ethornellIntent = EmulatorLauncher.buildInternalEthornellIntent(
+                    this, game.rootUri, launchTarget);
+            if (ethornellIntent == null) {
+                lastLaunchFailReason = "Ethornell 引擎无法定位游戏目录（SAF 目录不支持内置引擎），请重新选择本地真实路径";
+                return false;
+            }
+            return startActivitySafely(ethornellIntent);
+        }
         if (pkg.startsWith("internal.psp") || pkg.equals("org.ppsspp.ppsspp")) {
             // 检查PPSSPP是否安装
             if (!EmulatorLauncher.isPPSSPPInstalled(this)) {
@@ -13140,6 +13178,8 @@ return startActivitySafely(intent);
         if (pkg.startsWith("internal.tyrano") || pkg.equals("com.yuki.yukihub.tyrano")) return "internal.tyrano";
         if (pkg.startsWith("internal.artemis")) return pkg;
         if (pkg.startsWith("internal.fvp") || pkg.equals("com.yuki.yukihub.fvp")) return "internal.fvp";
+        if (pkg.startsWith("internal.siglus")) return "internal.siglus";
+        if (pkg.startsWith("internal.ethornell")) return "internal.ethornell";
         return "external";
     }
 

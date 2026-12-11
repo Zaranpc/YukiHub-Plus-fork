@@ -67,6 +67,20 @@ public class EngineDetector {
             score(r, EngineType.TYRANO, 70, "[游戏目录]");
         } else if (artemisRuntime) {
             score(r, EngineType.ARTEMIS, (s.hasSystemIni && s.hasFirstIet) || s.hasRootPfs ? 95 : 90, "[游戏目录]");
+        } else if (s.hasSiglusScene && s.hasSiglusConfig && siglusSupported()) {
+            // Siglus（siglus_rs）：标准 Scene.pck + Gameexe.dat/ini。
+            // 96 分高于其它引擎的基线，且只在 API 28+/arm64 上识别（引擎库限制）。
+            score(r, EngineType.SIGLUS, 96, "[游戏目录]");
+        } else if (s.hasSiglusScene && siglusSupported()) {
+            // Scene.pck 本身就是 Siglus 的强特征（引擎也是只要它就能识别），
+            // 缺少 Gameexe.dat/ini 时仍可尝试启动（引擎会自行做 key 恢复/降级）。
+            score(r, EngineType.SIGLUS, 90, "[游戏目录]");
+        } else if (s.hasEthornellMarker && s.hasArcFile && ethornellSupported()) {
+            // Ethornell / BGI：BGI.gdb / BGI.hvl 是引擎专属文件，配合根目录 *.arc
+            // （BURIKO ARC20 资源包）即可判定。
+            score(r, EngineType.ETHORNELL, 96, "[游戏目录]");
+        } else if (s.hasEthornellMarker && ethornellSupported()) {
+            score(r, EngineType.ETHORNELL, 90, "[游戏目录]");
         } else if (s.firstXp3 != null || s.hasStartupTjs || s.hasConfigTjs) {
             score(r, EngineType.KIRIKIRI, s.firstXp3 != null ? 95 : 80, s.firstXp3 != null ? s.firstXp3 : "[游戏目录]");
         } else if (s.hasOnsScript || s.hasOnsArchive) {
@@ -135,6 +149,20 @@ public class EngineDetector {
             score(r, EngineType.TYRANO, 70, "[游戏目录]");
         } else if (artemisRuntime) {
             score(r, EngineType.ARTEMIS, (s.hasSystemIni && s.hasFirstIet) || s.hasRootPfs ? 95 : 90, "[游戏目录]");
+        } else if (s.hasSiglusScene && s.hasSiglusConfig && siglusSupported()) {
+            // Siglus（siglus_rs）：标准 Scene.pck + Gameexe.dat/ini。
+            // 96 分高于其它引擎的基线，且只在 API 28+/arm64 上识别（引擎库限制）。
+            score(r, EngineType.SIGLUS, 96, "[游戏目录]");
+        } else if (s.hasSiglusScene && siglusSupported()) {
+            // Scene.pck 本身就是 Siglus 的强特征（引擎也是只要它就能识别），
+            // 缺少 Gameexe.dat/ini 时仍可尝试启动（引擎会自行做 key 恢复/降级）。
+            score(r, EngineType.SIGLUS, 90, "[游戏目录]");
+        } else if (s.hasEthornellMarker && s.hasArcFile && ethornellSupported()) {
+            // Ethornell / BGI：BGI.gdb / BGI.hvl 是引擎专属文件，配合根目录 *.arc
+            // （BURIKO ARC20 资源包）即可判定。
+            score(r, EngineType.ETHORNELL, 96, "[游戏目录]");
+        } else if (s.hasEthornellMarker && ethornellSupported()) {
+            score(r, EngineType.ETHORNELL, 90, "[游戏目录]");
         } else if (s.firstXp3 != null || s.hasStartupTjs || s.hasConfigTjs) {
             score(r, EngineType.KIRIKIRI, s.firstXp3 != null ? 95 : 80, s.firstXp3 != null ? s.firstXp3 : "[游戏目录]");
         } else if (s.hasOnsScript || s.hasOnsArchive) {
@@ -211,6 +239,13 @@ public class EngineDetector {
             if (rel.indexOf('/') < 0) {
                 if (lower.endsWith(".hcb") || lower.endsWith(".bch")) s.hasFvpScript = true;
                 if (FVP_PACK_NAMES.contains(lower)) s.hasFvpPack = true;
+                // Siglus：标准 Scene.pck + Gameexe.dat/ini（必须同时存在，见 detect 里判定）。
+                // Gameexe.ini 也是 RealLive 的标记，所以只在根目录收集、且要求 Scene.pck 配对。
+                if (lower.equals("scene.pck")) s.hasSiglusScene = true;
+                if (lower.equals("gameexe.dat") || lower.equals("gameexe.ini")) s.hasSiglusConfig = true;
+                // Ethornell / BGI：BGI.gdb / BGI.hvl 是引擎专属文件；根目录 *.arc 是资源包。
+                if (lower.equals("bgi.gdb") || lower.equals("bgi.hvl")) s.hasEthornellMarker = true;
+                if (lower.endsWith(".arc")) s.hasArcFile = true;
             }
             if (lower.endsWith(".desktop") && s.firstDesktop == null) s.firstDesktop = original;
             if (lower.endsWith(".xp3")) {
@@ -268,6 +303,14 @@ public class EngineDetector {
         boolean hasFvpScript = false;
         /** FVP（rfvp）：根目录存在特征资源包（graph.bin / bgm.bin ...）。 */
         boolean hasFvpPack = false;
+        /** Siglus：根目录存在 Scene.pck（标准脚本包，Siglus 引擎的核心特征）。 */
+        boolean hasSiglusScene = false;
+        /** Siglus：根目录存在 Gameexe.dat / Gameexe.ini（引擎配置）。 */
+        boolean hasSiglusConfig = false;
+        /** Ethornell/BGI：根目录存在 BGI.gdb / BGI.hvl（引擎专属文件）。 */
+        boolean hasEthornellMarker = false;
+        /** Ethornell/BGI：根目录存在 *.arc 资源包（BURIKO ARC20）。 */
+        boolean hasArcFile = false;
         String firstPspFile = null;
         /** 当前 firstXp3 的优先级分数，见 KrkrEntryPriority。 */
         int firstXp3Score = KrkrEntryPriority.SCORE_NONE;
@@ -339,6 +382,13 @@ public class EngineDetector {
             if (rel.indexOf('/') < 0) {
                 if (lower.endsWith(".hcb") || lower.endsWith(".bch")) s.hasFvpScript = true;
                 if (FVP_PACK_NAMES.contains(lower)) s.hasFvpPack = true;
+                // Siglus：标准 Scene.pck + Gameexe.dat/ini（必须同时存在，见 detect 里的判定）。
+                // Gameexe.ini 也是 RealLive 的标记，所以只在根目录收集、且要求 Scene.pck 配对。
+                if (lower.equals("scene.pck")) s.hasSiglusScene = true;
+                if (lower.equals("gameexe.dat") || lower.equals("gameexe.ini")) s.hasSiglusConfig = true;
+                // Ethornell / BGI：BGI.gdb / BGI.hvl 是引擎专属文件；根目录 *.arc 是资源包。
+                if (lower.equals("bgi.gdb") || lower.equals("bgi.hvl")) s.hasEthornellMarker = true;
+                if (lower.endsWith(".arc")) s.hasArcFile = true;
             }
             if (lower.endsWith(".desktop") && s.firstDesktop == null) s.firstDesktop = original;
             if (lower.endsWith(".xp3")) {
@@ -350,7 +400,7 @@ public class EngineDetector {
                 }
             }
             // PSP游戏文件检测
-            if (lower.endsWith(".iso") || lower.endsWith(".cso") || lower.endsWith(".chd") || 
+            if (lower.endsWith(".iso") || lower.endsWith(".cso") || lower.endsWith(".chd") ||
                 lower.endsWith(".elf") || lower.endsWith(".pbp")) {
                 if (s.firstPspFile == null) s.firstPspFile = original;
             }
@@ -383,6 +433,33 @@ public class EngineDetector {
         } catch (Throwable ignored) {
             return "unknown";
         }
+    }
+
+    /**
+     * Siglus 内置引擎的 Android 库按 API 28 编译（minSdk 28）且只提供 arm64-v8a，
+     * 低版本/32 位设备上 dlopen 会失败。这里直接不识别，避免「能导入但启动就报错」。
+     */
+    private static boolean siglusSupported() {
+        if (android.os.Build.VERSION.SDK_INT < 28) return false;
+        String[] abis = android.os.Build.SUPPORTED_ABIS;
+        if (abis == null) return false;
+        for (String abi : abis) {
+            if ("arm64-v8a".equals(abi)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Ethornell 内置引擎只提供 arm64-v8a 的 libethornell_mobile.so（上游 minSdk 26，
+     * YukiHub 的 minSdk 也是 26，所以只需校验 ABI）。
+     */
+    private static boolean ethornellSupported() {
+        String[] abis = android.os.Build.SUPPORTED_ABIS;
+        if (abis == null) return false;
+        for (String abi : abis) {
+            if ("arm64-v8a".equals(abi)) return true;
+        }
+        return false;
     }
 
     private static void score(Result r, EngineType engine, int confidence, String launchTarget) {

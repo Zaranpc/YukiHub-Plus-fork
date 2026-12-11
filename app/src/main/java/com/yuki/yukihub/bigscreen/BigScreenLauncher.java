@@ -198,6 +198,10 @@ public final class BigScreenLauncher {
         if (pkg.isEmpty() && e == EngineType.TYRANO) pkg = "internal.tyrano";
         // FVP 引擎（rfvp）内嵌在本应用，包名固定，不依赖扫描
         if (pkg.isEmpty() && e == EngineType.FVP) pkg = "internal.fvp";
+        // Siglus 引擎（siglus_rs）内嵌在本应用，包名固定，不依赖扫描
+        if (pkg.isEmpty() && e == EngineType.SIGLUS) pkg = "internal.siglus";
+        // Ethornell / BGI 引擎（ethornell-rs）内嵌在本应用，包名固定
+        if (pkg.isEmpty() && e == EngineType.ETHORNELL) pkg = "internal.ethornell";
         if (pkg.isEmpty() && e == EngineType.PSP) pkg = "org.ppsspp.ppsspp";
 
         // 这两个引擎依赖"扫描已安装应用"和 localGameId 校验 —— 交给游戏库更稳妥
@@ -232,13 +236,16 @@ public final class BigScreenLauncher {
         if (pkg.startsWith("internal.tyrano") || pkg.equals("com.yuki.yukihub.tyrano")) { return "internal.tyrano"; }
         if (pkg.startsWith("internal.artemis")) { return pkg; }
         if (pkg.startsWith("internal.fvp") || pkg.equals("com.yuki.yukihub.fvp")) { return "internal.fvp"; }
+        if (pkg.startsWith("internal.siglus")) { return "internal.siglus"; }
+        if (pkg.startsWith("internal.ethornell")) { return "internal.ethornell"; }
         return "external";
     }
 
     /** 真正启动：分支与游戏库 launchGameInternal 一一对应 */
     private static boolean startGame(Activity act, Game game, String pkg, BigScreenPrefs prefs) {
         String target = game.launchTarget;
-        if (game.engine == EngineType.ARTEMIS || game.engine == EngineType.TYRANO || game.engine == EngineType.FVP) { target = "[游戏目录]"; }
+        if (game.engine == EngineType.ARTEMIS || game.engine == EngineType.TYRANO || game.engine == EngineType.FVP
+                || game.engine == EngineType.SIGLUS || game.engine == EngineType.ETHORNELL) { target = "[游戏目录]"; }
         if (game.engine == EngineType.GAMEHUB) { target = game.title; }
 
         if (pkg.startsWith("internal.krkr") || pkg.equals("org.tvp.kirikiri2.internal")) {
@@ -265,6 +272,14 @@ public final class BigScreenLauncher {
             return start(act, EmulatorLauncher.buildInternalFvpIntent(
                     act, game.rootUri, target,
                     com.yuki.yukihub.fvp.FvpLaunchPrefs.load(act, game.id, game.rootUri)));
+        }
+        if (pkg.startsWith("internal.siglus")) {
+            // Siglus 引擎（siglus_rs）：只认真实路径；解析失败（SAF）时返回 null 由游戏库提示
+            return start(act, EmulatorLauncher.buildInternalSiglusIntent(act, game.rootUri, target));
+        }
+        if (pkg.startsWith("internal.ethornell")) {
+            // Ethornell / BGI（ethornell-rs）：只认真实路径；解析失败时返回 null 由游戏库提示
+            return start(act, EmulatorLauncher.buildInternalEthornellIntent(act, game.rootUri, target));
         }
         if (pkg.startsWith("internal.psp") || pkg.equals("org.ppsspp.ppsspp")) {
             // 没装 PPSSPP：交给游戏库（那里有下载引导对话框）

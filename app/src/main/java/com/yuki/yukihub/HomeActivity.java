@@ -62,6 +62,8 @@ public class HomeActivity extends AppCompatActivity {
     private static final String KEY_APP_ICON = "app_icon"; // new=新图标(默认) / classic=经典图标
     private static final String APP_ICON_NEW = "new";
     private static final String APP_ICON_CLASSIC = "classic";
+    // 桌面图标 alias 的组件名由 namespace（com.yuki.yukihub）决定，不是 applicationId；
+    // 改名只改安装包名时这里必须保持与 namespace 一致。
     private static final String ALIAS_ICON_NEW = "com.yuki.yukihub.YukiIcon";
     private static final String ALIAS_ICON_CLASSIC = "com.yuki.yukihub.YukiIconClassic";
 

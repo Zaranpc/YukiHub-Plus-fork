@@ -78,3 +78,60 @@ Copyright (C) Rikka
 License: Apache License 2.0
 
 Available as a system-level operation dependency in YukiHub.
+
+---------------------------------------------------------------------
+
+siglus_rs (SiglusEngine / RealLive / AVG32 / UK2 reimplementation in Rust)
+https://github.com/xmoezzz/siglus_rs
+License: Mozilla Public License 2.0 (MPL-2.0)
+
+Used as the built-in SIGLUS engine runtime:
+  - libsiglus.so  (crates/game_launcher, cdylib, renamed from libgame_launcher.so)
+  - source revision: 739cd34d34ef00fec9d8f9fd20059d980686dfca (tag pre-release)
+  - build: aarch64-linux-android, API 28, release profile (workspace profile:
+    strip = true, lto = "thin", codegen-units = 1, opt-level = 3)
+  - license text: https://www.mozilla.org/media/MPL/2.0/index.txt
+
+YukiHub embeds this engine unmodified as a shared library. The MPL-2.0
+source-code form of the library is the upstream repository at the revision
+above; no MPL-covered source files were modified by YukiHub.
+
+The JNI glue (libyukisiglus.so) is original YukiHub code
+(app/src/main/cpp/siglus_bridge.c) and is distributed under GPL-3.0 like the
+rest of YukiHub. It links against libsiglus.so only through the public
+`siglus_android_*` C ABI.
+
+Engine selection / detection heuristics in
+app/src/main/java/com/yuki/yukihub/scanner/EngineDetector.java are original
+YukiHub code.
+
+---------------------------------------------------------------------
+
+ethornell-rs (Ethornell / BURIKO General Interpreter "BGI" reimplementation in Rust)
+https://github.com/xmoezzz/ethornell-rs
+License: Mozilla Public License 2.0 (MPL-2.0)
+
+Used as the built-in ETHORNELL (BGI) engine runtime:
+  - libethornell_mobile.so  (crates/ethornell-mobile, cdylib)
+  - source revision: f789215aec8197168f885632f5134f39ca501834
+    (upstream main snapshot, 2026-12-03)
+  - build: aarch64-linux-android, API 26, release profile, 16 KB page size /
+    full RELRO link flags (upstream platform/android/build.sh recipe)
+  - license text: https://www.mozilla.org/media/MPL/2.0/index.txt
+
+YukiHub modifies the following MPL-covered files to fix BGI 1.678 native
+ABI table gaps (Amairo Chocolata 3 boot failure):
+  - crates/ethornell-script/src/native_abi.rs
+      register the 1.678 user/system selectors (B0:60..6F, B0:C5,
+      81:21/66/67/6C/D8/DA) for the Modern profile
+  - crates/ethornell-vm/src/version_system.rs
+      allow the Modern profile through the version-system dispatch and its
+      modern handler gates
+Modified source files are available in the YukiHub tree under
+ethornell-build/amachoco3-abi-fix.patch (a git-applyable patch against the
+pinned upstream revision), satisfying MPL-2.0 source availability.
+
+The JNI glue (libyukiethornell.so) is original YukiHub code
+(app/src/main/cpp/ethornell_bridge.c) and is distributed under GPL-3.0 like
+the rest of YukiHub. It links against libethornell_mobile.so only through the
+public `ethornell_android_*` C ABI.

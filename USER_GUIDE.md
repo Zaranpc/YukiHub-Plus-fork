@@ -1,8 +1,8 @@
-# YukiHub 使用教程说明
+# YukiHub Plus 使用教程说明
 
-本教程适用于首次使用 YukiHub 的用户，内容结合项目 README 中的说明，并补充常见使用流程。
+本教程适用于首次使用 YukiHub Plus 的用户，内容结合项目 README 中的说明，并补充常见使用流程。
 
-YukiHub 是一款面向 Android 平台的 Galgame / 视觉小说管理与启动工具，可用于管理本地游戏、安卓应用型游戏、模拟器游戏入口、外部程序快捷方式以及游玩记录。
+YukiHub Plus 是一款面向 Android 平台的 Galgame / 视觉小说管理与启动工具，可用于管理本地游戏、安卓应用型游戏、模拟器游戏入口、外部程序快捷方式以及游玩记录。
 
 > 请确保你仅使用 YukiHub 管理和启动你有权使用的游戏、应用或资源。项目不提供游戏本体、破解资源或绕过授权的能力。
 
@@ -249,7 +249,64 @@ README 中提供了 Winlator 和盖世游戏直启动的视频教程：
 - 音频编码：AAC
 - 推荐比特率：720p 约 4000，1080p 约 6000
 
-### 6.8 PC 引擎（Winlator-CN）
+### 6.8 Siglus 引擎（siglus_rs）
+
+适合标准 SiglusEngine 游戏（如 Summer Pockets）。内置引擎基于
+[siglus_rs](https://github.com/xmoezzz/siglus_rs)，无需电脑或模拟器。
+
+使用条件与步骤：
+
+1. 设备为 **arm64** 且系统 **Android 9（API 28）或更高**；低版本不会显示该引擎。
+2. 游戏根目录必须是**本地真实路径**（不支持 SAF / `content://` 目录），且包含：
+   - `Scene.pck`（文件名大小写必须完全一致）
+   - `Gameexe.dat` 或 `Gameexe.ini`
+3. 添加游戏时选择 **SIGLUS** 启动方式，或让自动识别选中它。
+4. 游戏内单击推进；返回键 = Esc（打开游戏菜单 / 取消），连按两次返回退出。
+
+汉化补充包说明：
+
+- 只认标准 `Scene.pck`。若目录里是 `scene.chs`（纯中文）或 `scene.chj`
+  （日文主文本 + 外挂字幕），需要**手动复制并重命名为 `Scene.pck`**；
+  `.chj` 不保证可用。
+- 存档覆盖 / 退出确认会弹原生对话框，选择后会正常回传给引擎。
+
+遇到问题时可用
+`adb logcat -s siglus_rs YukiSiglusBridge SiglusActivity` 查看原始日志。
+
+### 6.9 Ethornell / BGI 引擎（ethornell-rs）
+
+适合 BGI（Ethornell / BURIKO General Interpreter）引擎游戏，例如《巧克甜恋》系列。
+内置引擎基于 [ethornell-rs](https://github.com/xmoezzz/ethornell-rs)，无需电脑或模拟器。
+
+使用条件与步骤：
+
+1. 设备必须为 **arm64**（引擎只打包 arm64-v8a）。
+2. 游戏根目录必须是**本地真实路径**（不支持 SAF / `content://` 目录），且包含：
+   - `*.arc` 资源包（`BURIKO ARC20` 格式，常见 `system.arc` / `sysprg.arc` / `autoload.arc`）
+   - `BGI.gdb` / `BGI.hvl` 等引擎文件（识别用；正常 BGI 游戏都有）
+3. 添加游戏时选择 **ETHORNELL** 启动方式，或让自动识别选中它。
+4. 操作方式：
+   - 单指拖动 = 鼠标左键（点击/推进对话、拖动滑块）；
+   - **双指轻点** 或 **返回键** = 鼠标右键（打开/关闭游戏菜单）；
+   - **双指上下拖动** = 滚轮（回看历史）；
+   - 实体键盘/手柄按 Windows 键位映射（Enter / Esc / Space / Ctrl / 方向键 / PageUp/Down）；
+   - 返回键连按两次退出游戏。
+5. 存档与全局数据写在**应用私有目录**（`/data/data/com.yukihub.plus/files/ethornell_saves/`），
+   不写游戏目录，删除游戏目录不会丢存档，但也不兼容原版 `.sav` 导入。
+
+说明与限制：
+
+- 汉化版若是 GBK 文本，引擎配置里的 `text_encoding` 需要选 GBK（当前入口默认 CP932/SJIS，
+  后续会加单游戏设置项）；文本乱码时先确认版本。
+- 部分新版 BGI（1.678+）曾因 ABI 表缺项在启动时报
+  「無効なサイズ[ 0 ]byteのメモリ領域を確保しようとしました」，0.6.0 已修复
+  （见 `dist/ethornell-amachoco3-fix/` 的补丁与说明）。
+- BMV/WMV/MP4 视频与部分 SWF 播放、以及部分对话框/存档行为仍在持续完善中。
+
+遇到问题时可用
+`adb logcat -s ethornell YukiEthornellBridge EthornellActivity AndroidRuntime` 查看原始日志。
+
+### 6.10 PC 引擎（Winlator-CN）
 
 适合在 Winlator-CN 环境中运行的 PC 游戏，支持快捷启动。
 

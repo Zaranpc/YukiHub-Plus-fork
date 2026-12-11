@@ -95,3 +95,13 @@ log/
 
 # AndroidIDE local editor state
 .androidide/
+
+# 发布产物（APK 说明/哈希，不提交）
+/dist/
+
+# Prebuilt native engine libraries (built separately, see BUILD_ENGINES.md)
+app/src/main/jniLibs/**/*.so
+app/src/main/jniLibs/**/*.a
+
+# Local AI review model weights (not redistributed)
+*.onnx

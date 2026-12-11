@@ -7,6 +7,10 @@ public enum EngineType {
     TYRANO("Tyrano"),
     ARTEMIS("Artemis"),
     FVP("FVP"),
+    /** Siglus 引擎（siglus_rs）：标准 Scene.pck + Gameexe.dat/ini。 */
+    SIGLUS("Siglus"),
+    /** Ethornell / BGI 引擎（ethornell-rs）：BGI.gdb/hvl + *.arc（BURIKO ARC20）。 */
+    ETHORNELL("Ethornell"),
     WINLATOR("Winlator"),
     PC("PC"),
     GAMEHUB("GameHub"),

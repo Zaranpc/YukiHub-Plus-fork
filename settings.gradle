@@ -26,6 +26,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "YukiHub"
+rootProject.name = "YukiHubPlus"
 
 include(":app")
