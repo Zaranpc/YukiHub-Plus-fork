@@ -3,7 +3,7 @@
 This repository is a fork of **YukiHub** (upstream: <https://github.com/xm486/YukiHub>),
 licensed under the **GNU General Public License v3.0** (see `LICENSE`).
 
-Changes in this fork (maintained by GitHub user **Zaranpc**) are summarised in
+Changes in this fork (maintained by this repository's fork owner) are summarised in
 `MODIFICATIONS.md`. The fork focuses on integrating a Rust reimplementation of the
 Ethornell / BURIKO General Interpreter (BGI) engine so that BGI visual novels can run
 inside YukiHub on Android, alongside the existing Siglus / FVP / Kirikiri runtimes.

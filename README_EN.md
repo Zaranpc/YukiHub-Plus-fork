@@ -1,29 +1,56 @@
-# English summary (YukiHub Plus — BGI engine fork)
+# English summary (YukiHub Plus)
 
-This repository is a fork of [YukiHub](https://github.com/xm486/YukiHub) (GPL-3.0).
-It adds an embedded **Ethornell / BURIKO General Interpreter (BGI)** runtime so BGI
-visual novels can be launched from YukiHub on Android.
+An Android visual-novel launcher built on top of **YukiHub** (GPL-3.0), shipping several
+built-in engine runtimes. This is a community fork, **not** the official YukiHub repository.
 
-What this fork adds:
+Upstream: [xm486/YukiHub](https://github.com/xm486/YukiHub)
 
-- BGI host activity (`com.yuki.yukihub.ethornell`, dedicated `:ethornell` process),
-  driven by `SurfaceView` + `Choreographer` through the `ethornell_android_*` C ABI.
-- Touch/key mapping (drag = left button, two-finger tap = right button, two-finger
-  vertical drag = wheel, hardware keys mapped to Windows VK codes).
-- Append-only diagnostic log at the scan root with timestamps, a watchdog phase and a
-  5-second incremental mirror of the engine log.
-- Read-only game directory with a private writable user area for saves/config/logs.
-- Engine-side fixes in the `ethornell-rs` fork: Android storage policy, save-directory
-  indexing, BGI 1.678 script function table/index/cross-script calls, and tolerant
-  dual-bitmap transitions.
+## Built-in engines and their sources
 
-Build: build `libethornell_mobile.so` from the ethornell-rs fork and the JNI bridge
-`app/src/main/cpp/ethornell_bridge.c`, place both under
-`app/src/main/jniLibs/arm64-v8a/`, then run `./gradlew assembleDebug`.
-See `BUILD_ENGINES.md` for details.
+Carried over from upstream YukiHub:
 
-License: GPL-3.0 (inherited from upstream). The bundled BGI engine is from the
-[ethornell-rs](https://github.com/xmoezzz/ethornell-rs) fork, MPL-2.0.
+| Engine | Runtime | Source |
+|---|---|---|
+| Siglus | `libsiglus.so` | [siglus_rs](https://github.com/xmoezzz/siglus_rs) |
+| Ethornell / BGI | `libethornell_mobile.so` | [ethornell-rs](https://github.com/xmoezzz/ethornell-rs) |
+| FVP | rfvp runtime | [rfvp](https://github.com/xmoezzz/rfvp) |
+| Kirikiri / Artemis / PC / Auto | built-in | see upstream notices |
 
-The repository contains source and required assets only: no signing material,
-prebuilt native libraries, build output, device logs or game data.
+The JNI bridges (`*_bridge.c`) are YukiHub's own code under GPL-3.0.
+
+## What this fork adds
+
+Work is focused on the **BGI (Ethornell)** path, in order to make the
+*Amairo Chocolata* series — especially *Amairo Chocolata 3* (BGI 1.678) — playable on Android:
+
+- Dedicated BGI host activity in a separate `:ethornell` process, driving the Rust engine
+  through the `ethornell_android_*` C ABI with `SurfaceView` + `Choreographer`.
+- Touch mapping (drag = left button, two-finger tap = right button, two-finger vertical drag
+  = wheel) and hardware key mapping to Windows VK codes.
+- Read-only game directory with a private writable user area for saves, configuration and logs.
+- Append-only diagnostic log with timestamps, watchdog phase lines and a 5-second incremental
+  mirror of the engine log, so problems can be diagnosed without adb.
+
+The corresponding engine fixes live in the separate fork
+the **ethornell-rs-bgi** repository in this GitHub account (see the fork network), a community fork of
+[ethornell-rs](https://github.com/xmoezzz/ethornell-rs) (MPL-2.0). It is neither the original
+ethornell-rs nor the official BURIKO engine. Fixes include the BGI 1.678 script function table
+slot, script index derivation, cross-script `resolve`/`call`, and tolerant dual-bitmap
+transitions.
+
+## Thanks
+
+- Upstream **YukiHub** and its author/contributors, plus the projects credited in the upstream
+  README (krkr2, Tyranor, Beacon, LunaBox, Playnite, OnscripterYuri, ppsspp, MoeTranslate,
+  winlator-cn, Tyranor-Next, rfvp).
+- Added by this fork: the author of [ethornell-rs](https://github.com/xmoezzz/ethornell-rs) for
+  the Rust BGI reimplementation and host framework, and **BURIKO** for designing the original
+  Ethornell/BGI engine. These acknowledgements are new in this fork and do not imply that the
+  upstream authors endorse it.
+
+## License and privacy
+
+GPL-3.0, inherited from upstream. Engine runtimes keep their own licenses (MPL-2.0 etc.), see
+`app/src/main/assets/THIRD_PARTY_NOTICES.txt`. The repository contains source and required
+assets only — no signing material, prebuilt native libraries, build output, device logs or
+game data.

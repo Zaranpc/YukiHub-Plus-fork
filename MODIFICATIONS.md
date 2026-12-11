@@ -1,7 +1,7 @@
 # Modifications in this fork
 
 Base: YukiHub (GPL-3.0), upstream `xm486/YukiHub`.
-Maintainer: GitHub user `Zaranpc`.
+Maintained by this repository's fork owner (see the GitHub repository metadata).
 
 This fork adds an embedded **Ethornell / BURIKO General Interpreter (BGI)** runtime so
 BGI titles can be launched from the YukiHub library, next to the existing engines.
