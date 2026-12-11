@@ -13,7 +13,7 @@ Android 上的视觉小说启动器，基于 **YukiHub** 构建，内置多种�
 |---|---|---|---|
 | Siglus | `Scene.pck` + `Gameexe.dat/ini` | `libsiglus.so` | [siglus_rs](https://github.com/xmoezzz/siglus_rs) |
 | Ethornell / BGI | `BGI.gdb` / `BGI.hvl` + `*.arc` | `libethornell_mobile.so` | [ethornell-rs](https://github.com/xmoezzz/ethornell-rs) |
-| FVP | FVP 引擎游戏 | `librfvp` 系列 | [rfvp](https://github.com/xmoezzz/rfvp) |
+| FVP | FVP 引擎游戏 | rfvp 运行时 | [rfvp](https://github.com/xmoezzz/rfvp) |
 | Kirikiri | Kirikiri 类游戏 | 内置 KRKR 运行时 | 见上游 `THIRD_PARTY_NOTICES.txt` |
 | Artemis / PC / Auto | Artemis 引擎、Winlator 快捷启动、自动识别 | — | 上游 YukiHub |
 
@@ -33,24 +33,57 @@ Android 上的视觉小说启动器，基于 **YukiHub** 构建，内置多种�
 - 追加式诊断日志 `yukihub_ethornell.log`（时间戳、看门狗阶段、每 5 秒镜像引擎日志），
   无需 adb 即可排查问题。
 
-改动的原因是 **《巧可甜恋3》（BGI 1.678）在 Android 上一直无法通过标题后的分支进入剧本**：
+改动的原因是 **《巧可甜恋3》（BGI 1.678）在 Android 上无法完成“标题 → 选择分支 → 进入剧本”**：
 函数表注册、脚本索引、跨脚本函数调用与 4:3/16:9 双位图转场都需要针对性修复。
-修复内容放在独立的引擎分支仓库中（见下），本仓库只包含宿主与应用侧代码。
+修复内容放在配套的引擎分支仓库中，本仓库只包含宿主与应用侧代码。
 
 ### 2. 配套的 BGI 引擎修复分支
 
 本分支使用的 BGI 引擎是 **[ethornell-rs](https://github.com/xmoezzz/ethornell-rs) 的社区分支**，
-不是原版 ethornell-rs，也不是 BURIKO 官方引擎。
+不是原版 ethornell-rs，也不是 BURIKO 官方引擎。该分支仓库名为 **ethornell-rs-bgi**
+（见 GitHub fork 网络），按上游 **MPL-2.0** 发布。
 
-- 分支仓库：本账号下的 **ethornell-rs-bgi**（见 GitHub fork 网络）
-- 主要修复：Android 宿主、存储策略与目录索引、BGI 1.678 的函数表 slot（1832）、
-  脚本索引来源、跨脚本 `resolve`/`call`、不同尺寸位图的转场兼容等；
-- 该分支仍按上游 **MPL-2.0** 发布，修改文件保持 MPL-2.0。
+主要修复：Android 宿主、存储策略与目录索引、BGI 1.678 的函数表 slot（1832）、
+脚本索引来源、跨脚本 `resolve`/`call`、不同尺寸位图的转场兼容等。
+
+## 当前已知问题
+
+- **《巧可甜恋3》选择分支后返回标题**：函数库注册与剧本名解析已正常，但剧本 BCS 尚未被执行，
+  游戏等待约 5 秒后主动回到标题。详细日志证据与原因分析见引擎分支仓库的 README「当前已知问题」；
+- `ev/mov/text/ui` 使用 EVB 新容器，尚未实现；
+- 影片仅支持 MPEG，SWF/WMV/BMV/MP4 未实现。
+
+## 日志与问题反馈
+
+### 日志位置
+
+- 主日志：`/storage/emulated/0/Galgame/yukihub_ethornell.log`（追加写入，每行带时间戳）；
+- 扫描根不可写时退回：`/storage/emulated/0/Download/yukihub_ethornell.log`；
+- 启动游戏后即可写日志，**不需要 root 或 adb**。
+
+| 前缀 | 含义 |
+|---|---|
+| `[INFO]` / `[ERROR]` | 宿主事件（引擎创建、标题、错误） |
+| `[DIAG]` | 引擎转发的诊断文本 |
+| `[WATCH]` | 每 5 秒一条：当前阶段、最后原生调用、帧数 |
+| `[PERF]` | 单帧超过 500ms 时记录耗时 |
+| `[ENGINE]` | 引擎内部 tracing 的增量镜像（脚本/图形/音频细节） |
+| `[CRASH]` | 上次会话的 Java/原生崩溃记录（若有） |
+
+### 反馈问题时请附上
+
+1. 复现步骤（例如：标题 → 选择分支 → 回到标题）；
+2. 上述日志文件；
+3. 设备型号与 Android 版本；
+4. 游戏名与引擎版本（标题窗口或 `BGI.gdb` 中的 `1.xxx`）；
+5. 可选：`adb logcat -s EthornellActivity` 的输出。
+
+> 复现后请等待 5～10 秒再取日志，让引擎内部日志完成镜像写入。
 
 ## 构建
 
-1. 从上面的引擎分支构建 `libethornell_mobile.so`（Siglus 运行时同理来自 `siglus_rs`）；
-2. 用 NDK 编译 `app/src/main/cpp/*_bridge.c` 得到对应的 JNI 桥 `.so`；
+1. 从引擎分支构建 `libethornell_mobile.so`（Siglus 运行时同理来自 `siglus_rs`）；
+2. 用 NDK 编译 `app/src/main/cpp/*_bridge.c` 得到对应 JNI 桥 `.so`；
 3. 把运行库放进 `app/src/main/jniLibs/arm64-v8a/`（仓库不包含预编译库）；
 4. `./gradlew assembleDebug`。
 
@@ -69,9 +102,8 @@ Playnite、OnscripterYuri、ppsspp、MoeTranslate、winlator-cn、Tyranor-Next�
 以下感谢是**本分支新增的**，上游 README 中并未包含，也不代表原作者参与或认可本分支：
 
 - 感谢 **[ethornell-rs](https://github.com/xmoezzz/ethornell-rs)** 的作者，提供了 BGI 引擎的
-  Rust 重实现、C ABI 与桌面/移动端宿主框架；
-- 感谢 **BURIKO（Ethornell / BGI 原厂）** 设计了这套脚本与图形体系，本分支的兼容性工作
-  全部建立在其公开行为之上；
+  Rust 重实现、C ABI 与宿主框架；
+- 感谢 **BURIKO（Ethornell / BGI 原厂）** 设计了这套脚本与图形体系；
 - 感谢所有提供日志、复现步骤与测试反馈的玩家。
 
 ## 许可证
