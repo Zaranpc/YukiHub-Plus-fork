@@ -62,8 +62,11 @@ Android 上的视觉小说启动器，本项目即 **YukiHub Plus**
 
 ### 日志位置
 
-- 主日志：`/storage/emulated/0/Galgame/yukihub_ethornell.log`（追加写入，每行带时间戳）；
-- 扫描根不可写时退回：`/storage/emulated/0/Download/yukihub_ethornell.log`；
+- 日志文件名固定为 `yukihub_ethornell.log`，**位置跟随你在设置里配置的“扫描根目录”**：
+  取包含该游戏路径的最长扫描根（例如扫描根设为 `/storage/emulated/0/Galgame` 时，
+  日志就是 `/storage/emulated/0/Galgame/yukihub_ethornell.log`；扫描根设到具体游戏目录时，
+  日志就落在该目录里）；
+- 如果扫描根不可写，退回公共下载目录 `/storage/emulated/0/Download/yukihub_ethornell.log`；
 - 启动游戏后即可写日志，**不需要 root 或 adb**。
 
 | 前缀 | 含义 |
