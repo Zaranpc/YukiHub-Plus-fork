@@ -175,6 +175,73 @@ public final class EthornellActivity extends Activity implements
         appendEngineLog("previous session");
         exportPreviousCrashFiles();
 
+        File source = new File(gameRoot, "BGI.gdb");
+        File local = new File(userRoot, "BGI.gdb");
+        android.content.SharedPreferences prefs = getSharedPreferences("bgi_imports", MODE_PRIVATE);
+        String key = new File(userRoot).getName();
+        if (source.isFile() && source.canRead() && source.length() > 32
+                && !prefs.contains(key) && !java.nio.file.Files.isSymbolicLink(source.toPath())) {
+            new AlertDialog.Builder(this)
+                    .setTitle("使用游戏目录的全局存档？")
+                    .setMessage("BGI.gdb 包含 CG 鉴赏、已读记录和设置。导入会替换当前全局记录，不会合并。原手机全局记录会备份，普通存档槽和游戏目录不变。")
+                    .setPositiveButton("导入并启动", (d, w) -> {
+                        try {
+                            importGlobal(source, local);
+                            prefs.edit().putBoolean(key, true).apply();
+                            appendLog("INFO", "Imported BGI global data");
+                            startEngine(encoding);
+                        } catch (java.io.IOException e) {
+                            fail("全局存档导入失败，未启动游戏：" + e.getMessage());
+                        }
+                    })
+                    .setNegativeButton("沿用手机存档", (d, w) -> {
+                        prefs.edit().putBoolean(key, false).apply();
+                        startEngine(encoding);
+                    })
+                    .setNeutralButton("仅本次跳过", (d, w) -> startEngine(encoding))
+                    .setCancelable(false).show();
+            return;
+        }
+        startEngine(encoding);
+    }
+
+    private static void importGlobal(File source, File local) throws java.io.IOException {
+        java.nio.file.Path target = local.toPath();
+        java.nio.file.Path tmp = java.nio.file.Files.createTempFile(target.getParent(), "gdb-", ".tmp");
+        try {
+            try (java.io.DataInputStream input = new java.io.DataInputStream(
+                    java.nio.file.Files.newInputStream(source.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS));
+                 java.io.FileOutputStream out = new java.io.FileOutputStream(tmp.toFile())) {
+                byte[] header = new byte[24];
+                input.readFully(header);
+                // SDC stores the compressed payload length, excluding its 32-byte header.
+                int size = 32 + java.nio.ByteBuffer.wrap(header).order(java.nio.ByteOrder.LITTLE_ENDIAN).getInt(20);
+                if (!new String(header, 0, 16, java.nio.charset.StandardCharsets.US_ASCII).equals("SDC FORMAT 1.00\0")
+                        || size != source.length() || size <= 32 || size > 16777216) {
+                    throw new java.io.IOException("不支持或不完整的 BGI.gdb");
+                }
+                out.write(header);
+                byte[] buffer = new byte[16384];
+                for (int left = size - header.length; left > 0;) {
+                    int count = Math.min(left, buffer.length);
+                    input.readFully(buffer, 0, count);
+                    out.write(buffer, 0, count);
+                    left -= count;
+                }
+                out.getFD().sync();
+            }
+            if (local.isFile()) {
+                java.nio.file.Files.copy(target, target.resolveSibling("BGI.gdb.before-" + System.currentTimeMillis()));
+            }
+            java.nio.file.Files.move(tmp, target, java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            java.nio.file.Files.deleteIfExists(tmp);
+        }
+    }
+
+    private void startEngine(int encoding) {
+        if (destroyed || isFinishing() || handle != 0L) return;
         // ndk-context 必须在 create 之前初始化（音频后端依赖它）。
         NativeEthornell.nativeInit(getApplicationContext());
         long created = NativeEthornell.nativeCreate(gameRoot, userRoot, "", encoding,

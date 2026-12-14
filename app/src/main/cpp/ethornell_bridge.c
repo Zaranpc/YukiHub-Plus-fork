@@ -8,9 +8,9 @@
  *   dlopen libethornell_mobile.so → dlsym 取符号 → 转发 Java 侧调用。
  *
  * 上游参考：
- *   ethornell-rs/platform\android\include\ethornell_android.h （C ABI 定义）
- *   ethornell-rs/platform\android\include\ABI.md              （调用契约）
- *   ethornell-rs/crates\ethornell-mobile\src\android_jni.rs  （上游 JNI shim）
+ *   D:\ethornell-rs-main\platform\android\include\ethornell_android.h （C ABI 定义）
+ *   D:\ethornell-rs-main\platform\android\include\ABI.md              （调用契约）
+ *   D:\ethornell-rs-main\crates\ethornell-mobile\src\android_jni.rs  （上游 JNI shim）
  *
  * 编译（NDK clang，产物 NEEDED 仅 Android 系统库）：
  *   $NDK/toolchains/llvm/prebuilt/windows-x86_64/bin/clang.exe \
